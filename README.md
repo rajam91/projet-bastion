@@ -27,6 +27,17 @@ Everything runs Debian 13 ARM on VirtualBox 7.2. VirtualBox on Apple Silicon onl
 - `scripts/demo.sh`: starts the VMs and waits until Guacamole responds
 - `docs/captures/`: screenshots of the demo
 
+## LDAPS certificate verification
+
+Guacamole checks the domain controller's certificate: it connects over LDAPS (636) with a Java truststore built from the Samba CA certificate.
+
+The manual `ldapsearch` test in `docs/captures/ldaps-search.png` used `LDAPTLS_REQCERT=never`, which disables certificate verification. That was a shortcut during the lab and should not be used outside it. The right way is to trust the Samba CA explicitly:
+
+```bash
+LDAPTLS_CACERT=/path/to/samba-ca.pem \
+  ldapsearch -H ldaps://srv-ad.lab.local -D "utilisateur@lab.local" -W -b "dc=lab,dc=local" "(objectClass=user)" sAMAccountName
+```
+
 ## Secrets
 
 Lab passwords have been replaced with placeholders
